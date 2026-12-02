@@ -799,6 +799,14 @@ export async function processNextBatch(): Promise<ProcessBatchResult> {
       .filter(Boolean)
       .join("\n\n");
     const bizContext = buildBusinessInfoContext(businessInfo);
+    // The name on the person's WhatsApp profile (saved by the webhook in
+    // contacts.name). Optional: if the read fails the agent just asks the name.
+    const { data: profileContact } = await supabase
+      .from("contacts")
+      .select("name")
+      .eq("id", conversation.contact_id)
+      .eq("workspace_id", batch.workspace_id)
+      .maybeSingle();
     const promptBase =
       resolvedPrompt?.body ??
       "Eres un asistente de WhatsApp. Responde de forma concisa y útil en español.";
@@ -820,6 +828,8 @@ export async function processNextBatch(): Promise<ProcessBatchResult> {
       promptBase,
       summary,
       kbContext,
+      profileName:
+        typeof profileContact?.name === "string" ? profileContact.name : null,
       responseStyle: activeAgent?.config.responseStyle ?? null,
       guardrails: resolvedPrompt?.guardrails ?? null,
       vars: {
