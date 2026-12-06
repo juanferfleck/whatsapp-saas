@@ -16,6 +16,7 @@ import { enforceModelPolicy } from "./model-policy";
 import type { ToolContext } from "@/features/tools/core/tool";
 import { resolveSystemPrompt } from "./prompt-resolver";
 import { buildSystemPrompt } from "./prompt-builder";
+import { findKnownName } from "./known-contacts";
 import { getActiveAgent } from "@/features/agents/services/active-agent";
 import { maybeAutoProcess } from "@/features/agents/services/auto-tagging";
 import {
@@ -803,10 +804,26 @@ export async function processNextBatch(): Promise<ProcessBatchResult> {
     // contacts.name). Optional: if the read fails the agent just asks the name.
     const { data: profileContact } = await supabase
       .from("contacts")
-      .select("name")
+      .select("name, phone")
       .eq("id", conversation.contact_id)
       .eq("workspace_id", batch.workspace_id)
       .maybeSingle();
+    // A person the business already has in its address book is never asked
+    // their name (known_contacts is loaded from the enrolment sheet and the
+    // owner's contacts).
+    const knownName =
+      typeof profileContact?.phone === "string"
+        ? await findKnownName(
+            supabase,
+            batch.workspace_id,
+            profileContact.phone,
+            (
+              businessInfo?.structured as {
+                default_country_code?: string;
+              } | null
+            )?.default_country_code,
+          )
+        : null;
     const promptBase =
       resolvedPrompt?.body ??
       "Eres un asistente de WhatsApp. Responde de forma concisa y útil en español.";
@@ -830,6 +847,7 @@ export async function processNextBatch(): Promise<ProcessBatchResult> {
       kbContext,
       profileName:
         typeof profileContact?.name === "string" ? profileContact.name : null,
+      knownName,
       responseStyle: activeAgent?.config.responseStyle ?? null,
       guardrails: resolvedPrompt?.guardrails ?? null,
       vars: {
