@@ -390,7 +390,9 @@ export async function generateWithTools(
       ],
       tools: hasTools ? aiTools : undefined,
       stopWhen: hasTools ? stepCountIs(5) : undefined,
-      maxOutputTokens: 1024,
+      // A ceiling, not a target: models that think before answering spend
+      // their reasoning out of this same budget.
+      maxOutputTokens: 4096,
       abortSignal: AbortSignal.any([
         aborter.signal,
         AbortSignal.timeout(hasTools ? LLM_TOOL_TURN_TIMEOUT_MS : LLM_TIMEOUT_MS),

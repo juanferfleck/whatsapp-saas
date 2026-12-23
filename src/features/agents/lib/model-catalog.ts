@@ -34,11 +34,17 @@ export const MODEL_CATALOG: CatalogProvider[] = [
           "Lo más potente. Para ventas consultivas, razonamiento complejo y conversaciones de alto valor.",
       },
       {
-        id: "anthropic/claude-sonnet-4.6",
-        label: "Claude Sonnet 4.6",
+        id: "anthropic/claude-sonnet-5.6",
+        label: "Claude Sonnet 5.6",
         tier: "balanced",
         recommendation:
           "El mejor equilibrio calidad/costo. Recomendado por defecto para la mayoría de los agentes.",
+      },
+      {
+        id: "anthropic/claude-sonnet-4.6",
+        label: "Claude Sonnet 4.6",
+        tier: "balanced",
+        recommendation: "Versión anterior de Sonnet.",
       },
       {
         id: "anthropic/claude-haiku-4.5",
