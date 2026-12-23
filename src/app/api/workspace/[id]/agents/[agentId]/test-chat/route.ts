@@ -214,7 +214,7 @@ export async function POST(
       model,
       systemPrompt,
       messages: parsed.data.messages,
-      maxOutputTokens: 700,
+      maxOutputTokens: 4096,
       workspaceId,
       tools,
       toolContext: {
